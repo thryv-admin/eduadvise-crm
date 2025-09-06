@@ -1,0 +1,333 @@
+/* Sign-in Page Styles */
+.signin-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, white 0%, rgba(103, 0, 103, 0.05) 100%);
+  padding: 2rem;
+}
+
+.signin-form {
+  background: rgb(103, 0, 103);
+  padding: 3rem;
+  border-radius: 20px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  width: 100%;
+  max-width: 450px;
+  text-align: center;
+}
+
+.logo-container {
+  margin-bottom: 2rem;
+  display: flex;
+  justify-content: center;
+}
+
+.signin-logo {
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(255, 255, 255, 0.2);
+  background: white;
+  padding: 8px;
+}
+
+.signin-title {
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: white !important;
+  margin-bottom: 0.5rem;
+}
+
+.signin-subtitle {
+  font-size: 1.1rem;
+  color: rgba(255, 255, 255, 0.8) !important;
+  margin-bottom: 2.5rem;
+}
+
+/* Comprehensive white text rules for all elements */
+.signin-form h1,
+.signin-form h2,
+.signin-form h3,
+.signin-form h4,
+.signin-form h5,
+.signin-form h6 {
+  color: white !important;
+}
+
+.signin-form-fields {
+  text-align: left;
+}
+
+.error-message {
+  background: rgba(220, 38, 38, 0.15);
+  border: 1px solid rgba(220, 38, 38, 0.3);
+  color: #fca5a5;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.success-message {
+  background: rgba(34, 197, 94, 0.15);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  color: #86efac;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.input-group {
+  margin-bottom: 1.5rem;
+}
+
+.input-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: white !important;
+  font-size: 0.95rem;
+}
+
+.input-field {
+  width: 100%;
+  padding: 1rem 1.2rem;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 12px;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  background: rgba(255, 255, 255, 0.1);
+  color: white !important;
+  box-sizing: border-box;
+}
+
+.input-field:focus {
+  outline: none;
+  border-color: white;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2);
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.15);
+  color: white !important;
+}
+
+.input-field::placeholder {
+  color: rgba(255, 255, 255, 0.6) !important;
+}
+
+/* Additional text visibility fixes */
+input[type="text"],
+input[type="email"],
+input[type="password"] {
+  color: white !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus {
+  color: white !important;
+  background: rgba(255, 255, 255, 0.15) !important;
+}
+
+/* Ensure all labels and text elements are white */
+label,
+.signin-form label,
+.input-label {
+  color: white !important;
+}
+
+/* Force white text for input fields */
+.input-field {
+  color: white !important;
+}
+
+.input-field::placeholder {
+  color: rgba(255, 255, 255, 0.6) !important;
+}
+
+/* Ensure all form text is white */
+.signin-form input,
+.signin-form textarea,
+.signin-form select {
+  color: white !important;
+}
+
+.form-options {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  font-size: 0.9rem;
+}
+
+.checkbox-container {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: rgba(255, 255, 255, 0.9) !important;
+  user-select: none;
+}
+
+.checkbox {
+  margin-right: 0.5rem;
+  accent-color: white;
+}
+
+.forgot-password {
+  color: white !important;
+  text-decoration: none;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.forgot-password:hover {
+  color: rgba(255, 255, 255, 0.8) !important;
+  text-decoration: underline;
+}
+
+/* Additional text visibility fixes */
+.signin-form p,
+.signin-form span,
+.signin-form a {
+  color: white !important;
+}
+
+.signin-footer {
+  text-align: center;
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+
+.signin-footer p {
+  margin-bottom: 1rem;
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+
+.signup-link {
+  color: white !important;
+  text-decoration: none;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.signup-link:hover {
+  color: rgba(255, 255, 255, 0.8) !important;
+  text-decoration: underline;
+}
+
+.back-home {
+  color: rgba(255, 255, 255, 0.7) !important;
+  text-decoration: none;
+  font-size: 0.95rem;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.back-home:hover {
+  color: white !important;
+  text-decoration: underline;
+}
+
+.signin-button {
+  width: 100%;
+  background: white;
+  color: rgb(103, 0, 103);
+  border: none;
+  padding: 1rem 2rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-bottom: 2rem;
+  box-shadow: 0 4px 15px rgba(255, 255, 255, 0.2);
+}
+
+.signin-button:hover {
+  background: rgba(255, 255, 255, 0.9);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(255, 255, 255, 0.3);
+}
+
+.signin-button:active {
+  transform: translateY(0);
+}
+
+.signin-footer {
+  text-align: center;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.signin-footer p {
+  margin-bottom: 1rem;
+}
+
+.signup-link {
+  color: white;
+  text-decoration: none;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.signup-link:hover {
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: underline;
+}
+
+.back-home {
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: none;
+  font-size: 0.95rem;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.back-home:hover {
+  color: white;
+  text-decoration: underline;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .signin-container {
+    padding: 1rem;
+  }
+  
+  .signin-form {
+    padding: 2rem;
+    margin: 1rem;
+  }
+  
+  .signin-title {
+    font-size: 1.8rem;
+  }
+  
+  .form-options {
+    flex-direction: column;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+}
+
+/* Animation for form appearance */
+.signin-form {
+  animation: slideUp 0.6s ease forwards;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

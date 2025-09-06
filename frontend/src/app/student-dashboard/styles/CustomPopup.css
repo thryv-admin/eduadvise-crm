@@ -1,0 +1,236 @@
+/* Custom Popup Styles - Student Dashboard Theme */
+
+.popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  backdrop-filter: blur(4px);
+  animation: fadeIn 0.2s ease-out;
+}
+
+.popup-container {
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  max-width: 400px;
+  width: 90%;
+  max-height: 90vh;
+  overflow: hidden;
+  position: relative;
+  animation: slideUp 0.3s ease-out;
+  border: 1px solid #e5e7eb;
+}
+
+.popup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px 0 24px;
+  position: relative;
+}
+
+.popup-icon-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  margin-bottom: 16px;
+}
+
+.popup-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.popup-icon.success {
+  color: #10b981;
+}
+
+.popup-icon.error {
+  color: #ef4444;
+}
+
+.popup-icon.warning {
+  color: #f59e0b;
+}
+
+.popup-icon.info {
+  color: #3b82f6;
+}
+
+.popup-icon-container .popup-icon.success {
+  background-color: #dcfce7;
+  border-radius: 50%;
+  padding: 12px;
+}
+
+.popup-icon-container .popup-icon.error {
+  background-color: #fee2e2;
+  border-radius: 50%;
+  padding: 12px;
+}
+
+.popup-icon-container .popup-icon.warning {
+  background-color: #fef3c7;
+  border-radius: 50%;
+  padding: 12px;
+}
+
+.popup-icon-container .popup-icon.info {
+  background-color: rgba(103, 0, 103, 0.1);
+  border-radius: 50%;
+  padding: 12px;
+}
+
+.popup-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6b7280;
+  transition: all 0.2s;
+  width: 32px;
+  height: 32px;
+}
+
+.popup-close:hover {
+  background-color: #f3f4f6;
+  color: #374151;
+}
+
+.popup-close svg {
+  width: 16px;
+  height: 16px;
+}
+
+.popup-content {
+  padding: 0 24px 24px 24px;
+  text-align: center;
+}
+
+.popup-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 12px;
+  line-height: 1.4;
+}
+
+.popup-message {
+  font-size: 16px;
+  color: #6b7280;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.popup-actions {
+  padding: 20px 24px 24px 24px;
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  border-top: 1px solid #f3f4f6;
+}
+
+.popup-button {
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: 500;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+  min-width: 80px;
+}
+
+.popup-button.primary {
+  background-color: #3b82f6;
+  color: white;
+}
+
+.popup-button.primary:hover {
+  background-color: #2563eb;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(59, 130, 246, 0.3);
+}
+
+.popup-button.secondary {
+  background-color: #f9fafb;
+  color: #374151;
+  border: 1px solid #e5e7eb;
+}
+
+.popup-button.secondary:hover {
+  background-color: #f3f4f6;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.popup-button:active {
+  transform: translateY(0);
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 480px) {
+  .popup-container {
+    max-width: 95%;
+    margin: 20px;
+  }
+  
+  .popup-actions {
+    flex-direction: column;
+  }
+  
+  .popup-button {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .popup-content {
+    padding: 0 20px 20px 20px;
+  }
+  
+  .popup-header {
+    padding: 16px 20px 0 20px;
+  }
+  
+  .popup-actions {
+    padding: 16px 20px 20px 20px;
+  }
+}

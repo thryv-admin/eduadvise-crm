@@ -1,0 +1,851 @@
+// ---------- Generators / Datasource ----------
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- Enums ----------
+enum UserRole {
+  ADMIN
+  COUNSELOR
+  STUDENT
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  PENDING
+  SUSPENDED
+}
+
+enum SessionStatus {
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  RESCHEDULED
+}
+
+enum MeetingType {
+  ONLINE
+  IN_PERSON
+  PHONE
+}
+
+enum NotificationChannel {
+  EMAIL
+  IN_APP
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+enum RequirementStatus {
+  PENDING
+  SUBMITTED
+  APPROVED
+  REJECTED
+}
+
+enum CsvImportEntity {
+  STUDENT
+  APPLICATION
+  COUNSELOR
+}
+
+enum JobStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum OutboxStatus {
+  PENDING
+  PROCESSED
+  FAILED
+}
+
+enum VerificationPurpose {
+  REGISTER
+  RESET_PASSWORD
+  EMAIL_CHANGE
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+  ASSIGN
+  STATUS_CHANGE
+  LOGIN
+  LOGOUT
+  BULK_IMPORT
+}
+
+// ---------- Core Auth / Identity ----------
+model User {
+  id             String     @id @default(cuid())
+  firstName      String
+  lastName       String
+  username       String?    @unique
+  email          String     @unique
+  password       String
+  phoneNumber    String?
+  role           UserRole   @default(STUDENT)
+  status         UserStatus @default(ACTIVE)
+  profilePicture String?
+
+  // creator chain (admins can create counselors)
+  createdBy      String?
+  creator        User?      @relation("UserCreator", fields: [createdBy], references: [id])
+  createdUsers   User[]     @relation("UserCreator")
+
+  // timestamps
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  lastLoginAt    DateTime?
+
+  // profiles
+  studentProfile    StudentProfile?
+  counselorProfile  CounselorProfile?
+
+  // relationships
+  applications        Application[]                 // as student
+  assignedApplications Application[] @relation("AssignedCounselor") // as counselor
+  counselingSessions  CounselingSession[] @relation("StudentSessions")
+  managedSessions     CounselingSession[] @relation("CounselorSessions")
+
+  // Student <-> Counselor assignments
+  studentAssignments  StudentCounselor[] @relation("StudentAssignments")
+  counselorAssignments StudentCounselor[] @relation("CounselorAssignments")
+
+  // misc
+  documents           StudentDocument[]
+  uploadedDocuments   StudentDocument[] @relation("DocumentUploader")
+  notifications       Notification[]                 @relation("NotificationRecipient")
+  createdNotifications Notification[]                @relation("NotificationCreator")
+
+  statusChanges       ApplicationStatusHistory[]     @relation("StatusChangedBy")
+  sessions            UserSession[]
+  invitesSent         UserInvite[]                   @relation("InviteCreator")
+  importJobs          CsvImportJob[]
+  auditLogs           AuditLog[]                     @relation("AuditActor")
+  
+  // Admin created entities
+  createdAppTypes     ApplicationType[]
+  createdAppStatuses  ApplicationStatus[]
+  reviewedRequirements ApplicationRequirement[]
+  verificationTokens  VerificationToken[]
+  
+  // Dynamic profile system
+  createdProfileFields ProfileFieldTemplate[] @relation("ProfileFieldCreator")
+  profileFieldValues  ProfileFieldValue[]     @relation("StudentProfileFields")
+  createdDocumentTemplates DocumentTemplate[]   @relation("DocumentTemplateCreator")
+  studentDocumentInstances StudentDocumentInstance[] @relation("StudentDocuments")
+
+  @@map("users")
+}
+
+model UserSession {
+  id               String   @id @default(cuid())
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokenHash String
+  ip               String?
+  userAgent        String?
+  expiresAt        DateTime
+  revokedAt        DateTime?
+
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([userId, expiresAt])
+  @@map("user_sessions")
+}
+
+model VerificationToken {
+  id        String              @id @default(cuid())
+  userId    String?
+  user      User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
+  email     String
+  token     String              @unique
+  purpose   VerificationPurpose
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime            @default(now())
+
+  @@map("verification_tokens")
+}
+
+// Admin invites (for counselor accounts, etc.)
+model UserInvite {
+  id          String   @id @default(cuid())
+  email       String   @unique
+  role        UserRole
+  token       String   @unique
+  createdById String
+  createdBy   User     @relation("InviteCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+
+  createdAt   DateTime @default(now())
+
+  @@map("user_invites")
+}
+
+// ---------- Dynamic Profile Field Management ----------
+model ProfileFieldTemplate {
+  id          String   @id @default(cuid())
+  name        String   // Field name (e.g., "ieltsScore", "workExperience")
+  label       String   // Display label (e.g., "IELTS Score", "Work Experience")
+  fieldType   ProfileFieldType // TEXT, NUMBER, DATE, JSON_ARRAY, JSON_OBJECT, BOOLEAN, SELECT
+  category    String   // personal, education, tests, experience, documents, etc.
+  
+  isRequired  Boolean  @default(false)
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  
+  // Validation rules
+  validationRules Json? // min, max, pattern, options for SELECT type
+  
+  // Field metadata
+  description String?  @db.Text
+  placeholder String?
+  helpText    String?  @db.Text
+  
+  // Applicability
+  applicableRoles Json? // which user roles can see this field
+  applicableCourses Json? // which courses require this field
+  applicableCountries Json? // which countries require this field
+  
+  // Auto-discovery tracking
+  discoveredFromApplication Boolean @default(false)
+  firstSeenInApplicationId String?
+  
+  createdById String?
+  createdBy   User?    @relation("ProfileFieldCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Usage tracking
+  profileFieldValues ProfileFieldValue[]
+  applicationFieldValues ApplicationFieldValue[]
+
+  @@unique([name])
+  @@map("profile_field_templates")
+}
+
+enum ProfileFieldType {
+  TEXT
+  TEXTAREA
+  NUMBER
+  DATE
+  DATETIME
+  JSON_ARRAY
+  JSON_OBJECT
+  BOOLEAN
+  SELECT
+  MULTI_SELECT
+  FILE
+  EMAIL
+  PHONE
+  URL
+}
+
+// Dynamic profile field values
+model ProfileFieldValue {
+  id        String   @id @default(cuid())
+  
+  studentId String
+  student   User     @relation("StudentProfileFields", fields: [studentId], references: [id], onDelete: Cascade)
+  
+  fieldId   String
+  field     ProfileFieldTemplate @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+  
+  // Flexible value storage
+  textValue    String?    @db.Text
+  numberValue  Float?
+  dateValue    DateTime?
+  booleanValue Boolean?
+  jsonValue    Json?
+  
+  // Metadata
+  isAutoFilled Boolean   @default(false)
+  autoFilledFrom String? // "application_id" or "manual"
+  autoFilledAt DateTime?
+  
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([studentId, fieldId])
+  @@map("profile_field_values")
+}
+
+// Dynamic application field values
+model ApplicationFieldValue {
+  id            String   @id @default(cuid())
+  
+  applicationId String
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  
+  fieldId       String
+  field         ProfileFieldTemplate @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+  
+  // Flexible value storage (same as ProfileFieldValue)
+  textValue     String?    @db.Text
+  numberValue   Float?
+  dateValue     DateTime?
+  booleanValue  Boolean?
+  jsonValue     Json?
+  
+  // Metadata
+  isAutoFilled  Boolean   @default(false)
+  autoFilledFrom String? // "profile" or "manual"
+  autoFilledAt  DateTime?
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([applicationId, fieldId])
+  @@map("application_field_values")
+}
+
+// Document templates with dynamic requirements
+model DocumentTemplate {
+  id              String   @id @default(cuid())
+  name            String   // e.g., "Transcript", "SOP", "LOR"
+  category        String   // academic, personal, financial, etc.
+  description     String?  @db.Text
+  
+  isRequired      Boolean  @default(true)
+  isActive        Boolean  @default(true)
+  sortOrder       Int      @default(0)
+  
+  // File validation
+  allowedMimeTypes Json?   // array of allowed MIME types
+  maxFileSizeMB   Int?     @default(10)
+  
+  // Applicability
+  applicableCourses Json?   // which courses require this document
+  applicableCountries Json? // which countries require this document
+  applicableStudyLevels Json? // bachelors, masters, phd
+  
+  // Instructions
+  instructions    String?  @db.Text
+  sampleDocument  String?  // URL to sample document
+  
+  createdById     String?
+  createdBy       User?    @relation("DocumentTemplateCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Usage
+  studentDocuments StudentDocumentInstance[]
+
+  @@map("document_templates")
+}
+
+// Student document instances
+model StudentDocumentInstance {
+  id         String   @id @default(cuid())
+  
+  studentId  String
+  student    User     @relation("StudentDocuments", fields: [studentId], references: [id], onDelete: Cascade)
+  
+  templateId String?
+  template   DocumentTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  
+  // Document details
+  name       String
+  fileName   String
+  fileUrl    String
+  fileSizeBytes Int?
+  mimeType   String?
+  
+  // Status
+  status     DocumentStatus @default(UPLOADED)
+  
+  // Validation
+  isValidated Boolean @default(false)
+  validatedBy String?
+  validatedAt DateTime?
+  validationNotes String? @db.Text
+  
+  // Applications this document is used for
+  applicationId String?
+  application   Application? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  
+  uploadedAt DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("student_document_instances")
+}
+
+enum DocumentStatus {
+  UPLOADED
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  RESUBMISSION_REQUIRED
+}
+
+model StudentProfile {
+  id                    String   @id @default(cuid())
+  userId                String   @unique
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Personal Information
+  dateOfBirth           DateTime?
+  gender                String?
+  nationality           String?
+  passportNumber        String?
+  passportExpiry        DateTime?
+  
+  // Contact Information
+  alternateEmail        String?
+  emergencyContactName  String?
+  emergencyContactPhone String?
+  emergencyContactRelation String?
+  
+  // Address Information
+  currentAddress        Json?    // {street, city, state, country, zipCode}
+  permanentAddress      Json?    // {street, city, state, country, zipCode}
+  
+  // Educational Information
+  currentEducationLevel String?
+  currentInstitution    String?
+  currentGPA            String?
+  graduationYear        String?
+  previousEducation     Json?    // array of education history
+  
+  // Test Scores
+  ieltsScore            String?
+  toeflScore            String?
+  greScore              String?
+  gmatScore             String?
+  satScore              String?
+  actScore              String?
+  otherTestScores       Json?    // array of other test scores
+  
+  // Study Preferences
+  desiredCourse         String?
+  preferredCountries    Json?    // array
+  preferredUniversities Json?    // array
+  studyLevel            String?  // bachelors, masters, phd
+  budgetRange           String?
+  englishProficiency    String?
+  
+  // Work Experience
+  workExperience        Json?    // array of work experience
+  internships           Json?    // array of internships
+  volunteerWork         Json?    // array of volunteer work
+  
+  // Additional Information
+  extracurriculars      Json?    // array of activities
+  achievements          Json?    // array of achievements
+  hobbies              String?   @db.Text
+  interests            String?   @db.Text
+  goals                String?   @db.Text
+  personalStatement    String?   @db.Text
+  whyThisCourse        String?   @db.Text
+  careerGoals          String?   @db.Text
+  
+  // Documents Information
+  documentsUploaded     Json?    // tracking of uploaded documents
+  documentsMeta         Json?    // misc non-file metadata
+  
+  // Profile Completion
+  profileCompletionPercentage Int? @default(0)
+  lastUpdatedSection   String?
+  
+  // Auto-fill tracking
+  autoFilledFromApplication Boolean @default(false)
+  autoFilledData       Json?    // track what was auto-filled and from which application
+
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@map("student_profiles")
+}
+
+model CounselorProfile {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  specialization Json?    // array of strings
+  experience     Int?
+  qualifications String?  @db.Text
+  languages      Json?    // array of strings
+
+  availability   Json?    // schedule info
+  maxStudents    Int      @default(50)
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@map("counselor_profiles")
+}
+
+// Student <-> Counselor assignment (long-term pairing)
+model StudentCounselor {
+  id           String   @id @default(cuid())
+  studentId    String
+  counselorId  String
+  student      User     @relation("StudentAssignments", fields: [studentId], references: [id], onDelete: Cascade)
+  counselor    User     @relation("CounselorAssignments", fields: [counselorId], references: [id], onDelete: Cascade)
+
+  assignedAt   DateTime @default(now())
+  assignedBy   String?  // admin who made the assignment
+  status       String   @default("ACTIVE")
+
+  @@unique([studentId, counselorId])
+  @@map("student_counselor")
+}
+
+// ---------- Admin-customizable domain: Types, Requirements, Statuses ----------
+model ApplicationType {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  isActive    Boolean  @default(true)
+
+  createdById String
+  createdBy   User     @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  requirementTemplates RequirementTemplate[]
+  applications Application[]
+
+  @@map("application_types")
+}
+
+// Templates for required documents per application type
+model RequirementTemplate {
+  id                 String   @id @default(cuid())
+  applicationTypeId  String
+  applicationType    ApplicationType @relation(fields: [applicationTypeId], references: [id], onDelete: Cascade)
+
+  key                String               // stable key (e.g., "passport", "sop")
+  label              String               // display label
+  description        String?  @db.Text
+  isMandatory        Boolean  @default(true)
+  allowedMimeTypes   Json?                // array of strings
+  maxFileSizeMB      Int?
+  sortOrder          Int      @default(0)
+  isActive           Boolean  @default(true)
+
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  applicationRequirements ApplicationRequirement[]
+
+  @@unique([applicationTypeId, key])
+  @@map("requirement_templates")
+}
+
+// Admin-managed application statuses (no enum, so you can add/remove/reorder)
+model ApplicationStatus {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique   // e.g., "draft", "submitted"
+  color       String?            // hex
+  sortOrder   Int      @default(0)
+  isDefault   Boolean  @default(false)
+  isFinal     Boolean  @default(false)
+  isActive    Boolean  @default(true)
+
+  createdById String?
+  createdBy   User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  applications Application[]
+  fromStatusHistory ApplicationStatusHistory[] @relation("FromAppStatus")
+  toStatusHistory ApplicationStatusHistory[] @relation("ToAppStatus")
+
+  @@map("application_statuses")
+}
+
+// ---------- Applications & Documents ----------
+model Application {
+  id                   String   @id @default(cuid())
+  studentId            String
+  student              User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  applicationTypeId    String?
+  applicationType      ApplicationType? @relation(fields: [applicationTypeId], references: [id], onDelete: SetNull)
+
+  assignedCounselorId  String?
+  assignedCounselor    User?    @relation("AssignedCounselor", fields: [assignedCounselorId], references: [id], onDelete: SetNull)
+
+  statusId             String?
+  status               ApplicationStatus? @relation(fields: [statusId], references: [id], onDelete: SetNull)
+
+  // Basic Application Details
+  university           String
+  course               String
+  country              String
+  studyLevel           String?  // bachelors, masters, phd
+  
+  // Personal Information (for auto-filling profile)
+  dateOfBirth          DateTime?
+  nationality          String?
+  passportNumber       String?
+  currentAddress       Json?    // {street, city, state, country, zipCode}
+  permanentAddress     Json?    // {street, city, state, country, zipCode}
+  emergencyContact     Json?    // {name, phone, relation}
+  
+  // Educational Background
+  currentEducation     Json?    // current institution details
+  educationHistory     Json?    // array of previous education
+  currentGPA           String?
+  graduationYear       String?
+  
+  // Test Scores
+  ieltsScore           String?
+  toeflScore           String?
+  greScore             String?
+  gmatScore            String?
+  testScores           Json?    // other test scores
+  
+  // Experience
+  workExperience       Json?    // array of work experience
+  extracurriculars     Json?    // array of activities
+  achievements         Json?    // array of achievements
+  
+  // Application Specifics
+  personalStatement    String?  @db.Text
+  sop                  String?  @db.Text // statement of purpose
+  whyThisCourse        String?  @db.Text
+  careerGoals          String?  @db.Text
+  
+  // Financial
+  budgetRange          String?
+  scholarshipNeeded    Boolean? @default(false)
+  
+  // Timeline
+  applicationDate      DateTime @default(now())
+  deadline             DateTime?
+  preferredStartDate   DateTime?
+  
+  // Additional Information
+  notes                String?  @db.Text
+  additionalInfo       Json?    // flexible additional data
+
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  requirements         ApplicationRequirement[]
+  statusHistory        ApplicationStatusHistory[]
+  dynamicFieldValues   ApplicationFieldValue[]
+  documentInstances    StudentDocumentInstance[]
+
+  @@map("applications")
+}
+
+model ApplicationStatusHistory {
+  id            String   @id @default(cuid())
+  applicationId String
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  fromStatusId  String?
+  fromStatus    ApplicationStatus? @relation("FromAppStatus", fields: [fromStatusId], references: [id], onDelete: SetNull)
+
+  toStatusId    String?
+  toStatus      ApplicationStatus? @relation("ToAppStatus", fields: [toStatusId], references: [id], onDelete: SetNull)
+
+  changedById   String?
+  changedBy     User? @relation("StatusChangedBy", fields: [changedById], references: [id], onDelete: SetNull)
+
+  comment       String?  @db.Text
+  changedAt     DateTime @default(now())
+
+  @@index([applicationId, changedAt])
+  @@map("application_status_history")
+}
+
+// Uploads owned by students (and optionally uploaded by counselor/admin)
+model StudentDocument {
+  id           String   @id @default(cuid())
+  studentId    String
+  student      User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  fileName     String
+  url          String
+  mimeType     String?
+  sizeBytes    Int?
+  checksum     String?
+  docType      String?  // optional classification
+
+  uploadedById String?
+  uploadedBy   User?    @relation("DocumentUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+  uploadedAt   DateTime @default(now())
+
+  applicationRequirements ApplicationRequirement[]
+
+  @@index([studentId])
+  @@map("student_documents")
+}
+
+// Per-application requirement tracking (links template -> actual submission)
+model ApplicationRequirement {
+  id                     String            @id @default(cuid())
+  applicationId          String
+  application            Application       @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  requirementTemplateId  String
+  requirementTemplate    RequirementTemplate @relation(fields: [requirementTemplateId], references: [id], onDelete: Cascade)
+
+  status                 RequirementStatus @default(PENDING)
+  submittedDocumentId    String?
+  submittedDocument      StudentDocument?  @relation(fields: [submittedDocumentId], references: [id], onDelete: SetNull)
+  submittedAt            DateTime?
+
+  reviewedById           String?
+  reviewedBy             User?             @relation(fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt             DateTime?
+  remarks                String?           @db.Text
+
+  @@unique([applicationId, requirementTemplateId])
+  @@map("application_requirements")
+}
+
+// ---------- Counseling ----------
+model CounselingSession {
+  id            String        @id @default(cuid())
+  studentId     String
+  counselorId   String
+  student       User          @relation("StudentSessions", fields: [studentId], references: [id], onDelete: Cascade)
+  counselor     User          @relation("CounselorSessions", fields: [counselorId], references: [id], onDelete: Cascade)
+
+  title         String
+  description   String?       @db.Text
+  scheduledAt   DateTime
+  duration      Int           @default(60)
+  status        SessionStatus @default(SCHEDULED)
+
+  agenda        String?       @db.Text
+  notes         String?       @db.Text
+  actionItems   Json?
+
+  meetingLink   String?
+  meetingType   MeetingType   @default(ONLINE)
+
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@map("counseling_sessions")
+}
+
+// ---------- Notifications & Outbox (for email / in-app) ----------
+model Notification {
+  id           String             @id @default(cuid())
+  recipientId  String
+  recipient    User               @relation("NotificationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+
+  title        String?
+  body         String?
+  channel      NotificationChannel
+  type         String             // e.g., "APPLICATION_ASSIGNED", "STATUS_CHANGED"
+  data         Json?
+  status       NotificationStatus  @default(PENDING)
+  scheduledAt  DateTime?
+  sentAt       DateTime?
+  readAt       DateTime?
+
+  createdById  String?
+  createdBy    User?              @relation("NotificationCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  createdAt    DateTime           @default(now())
+
+  @@index([recipientId, status])
+  @@map("notifications")
+}
+
+// Outbox for reliable async processing (emails, webhooks, etc.)
+model OutboxEvent {
+  id            String       @id @default(cuid())
+  topic         String       // e.g., "application.assigned", "application.status.changed"
+  payload       Json
+  status        OutboxStatus @default(PENDING)
+  attempts      Int          @default(0)
+  nextAttemptAt DateTime?
+  createdAt     DateTime     @default(now())
+
+  @@map("outbox_events")
+}
+
+// ---------- CSV Imports ----------
+model CsvImportJob {
+  id           String       @id @default(cuid())
+  entity       CsvImportEntity
+  filePath     String                 // storage path for uploaded CSV
+  createdById  String
+  createdBy    User         @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  status       JobStatus    @default(PENDING)
+  startedAt    DateTime?
+  completedAt  DateTime?
+  totalRows    Int          @default(0)
+  successRows  Int          @default(0)
+  failedRows   Int          @default(0)
+
+  createdAt    DateTime     @default(now())
+
+  errors       CsvImportError[]
+
+  @@map("csv_import_jobs")
+}
+
+model CsvImportError {
+  id          String   @id @default(cuid())
+  jobId       String
+  job         CsvImportJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  rowNumber   Int
+  errorMessage String  @db.Text
+  rowData     Json
+
+  @@index([jobId])
+  @@map("csv_import_errors")
+}
+
+// ---------- System / Audit ----------
+model SystemSettings {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     Json
+  category  String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("system_settings")
+}
+
+model AuditLog {
+  id        String      @id @default(cuid())
+  actorId   String?
+  actor     User?       @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  action    AuditAction
+  entity    String      // "Application", "User", "RequirementTemplate", etc.
+  entityId  String?
+  metadata  Json?
+  createdAt DateTime    @default(now())
+
+  @@index([entity, entityId])
+  @@map("audit_logs")
+}

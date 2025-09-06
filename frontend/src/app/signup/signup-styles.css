@@ -1,0 +1,431 @@
+/* Multi-step signup form styles */
+.multi-step {
+  max-width: 550px;
+}
+
+/* Step Indicator */
+.step-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2rem;
+}
+
+.step {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  color: white !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 1.1rem;
+  transition: all 0.3s ease;
+}
+
+.step.active {
+  background: white;
+  color: rgb(103, 0, 103) !important;
+  box-shadow: 0 2px 10px rgba(255, 255, 255, 0.3);
+}
+
+.step-line {
+  width: 60px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.3);
+  margin: 0 1rem;
+}
+
+/* Input Row for Side-by-side Fields */
+.input-row {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+.input-group.half-width {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+/* Ensure all text inputs in signup are white */
+.input-group input[type="text"],
+.input-group input[type="email"],
+.input-group input[type="password"] {
+  color: white !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+.input-group input[type="text"]:focus,
+.input-group input[type="email"]:focus,
+.input-group input[type="password"]:focus {
+  color: white !important;
+  background: rgba(255, 255, 255, 0.15) !important;
+}
+
+.input-group label {
+  color: white !important;
+}
+
+.input-group input::placeholder {
+  color: rgba(255, 255, 255, 0.6) !important;
+}
+
+/* Phone Input with OTP Button */
+.phone-input-container {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-end;
+}
+
+.phone-input {
+  flex: 1;
+}
+
+.otp-button {
+  padding: 1rem 1.5rem;
+  background: white;
+  color: rgb(103, 0, 103);
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  min-width: 100px;
+}
+
+.otp-button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.9);
+  transform: translateY(-1px);
+}
+
+.otp-button:disabled {
+  background: rgba(255, 255, 255, 0.5);
+  cursor: not-allowed;
+}
+
+.send-otp {
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.send-otp:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* OTP Section */
+.otp-section {
+  margin-top: 1rem;
+  padding: 1.5rem;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.otp-section label {
+  color: white !important;
+}
+
+.otp-section p {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+.otp-input-container {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-end;
+}
+
+.otp-input {
+  flex: 1;
+  text-align: center;
+  font-size: 1.2rem;
+  letter-spacing: 0.2rem;
+  color: white !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+.otp-input:focus {
+  color: white !important;
+  background: rgba(255, 255, 255, 0.15) !important;
+}
+
+.otp-input::placeholder {
+  color: rgba(255, 255, 255, 0.6) !important;
+}
+
+.verify-otp {
+  background: white;
+  color: rgb(103, 0, 103);
+}
+
+.verify-otp:hover {
+  background: rgba(255, 255, 255, 0.9);
+  transform: translateY(-1px);
+}
+
+.otp-actions {
+  margin-top: 1rem;
+  text-align: center;
+}
+
+.resend-otp {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: color 0.3s ease;
+}
+
+.resend-otp:hover:not(:disabled) {
+  color: white;
+}
+
+.resend-otp:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Verification Success */
+.verification-success {
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  padding: 1rem;
+  border-radius: 8px;
+  text-align: center;
+  font-weight: 600;
+  margin: 1rem 0;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* Step Navigation Buttons */
+.step-buttons {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.next-button, .primary-button, .secondary-button {
+  flex: 1;
+  padding: 1rem 2rem;
+  border: none;
+  border-radius: 12px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.next-button, .primary-button {
+  background: white;
+  color: rgb(103, 0, 103);
+}
+
+.next-button:hover:not(:disabled), .primary-button:hover {
+  background: rgba(255, 255, 255, 0.9);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(255, 255, 255, 0.3);
+}
+
+.next-button:disabled {
+  background: rgba(255, 255, 255, 0.3);
+  color: rgba(103, 0, 103, 0.5);
+  cursor: not-allowed;
+  transform: none;
+}
+
+.secondary-button {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.secondary-button:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+/* Form Animations */
+.signin-form-fields {
+  animation: slideIn 0.5s ease-in-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+  .input-row {
+    flex-direction: column;
+    gap: 0;
+  }
+  
+  .input-group.half-width {
+    margin-bottom: 1.2rem;
+  }
+  
+  .phone-input-container,
+  .otp-input-container {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .otp-button {
+    margin-top: 0.5rem;
+    min-width: auto;
+  }
+  
+  .step-buttons {
+    flex-direction: column;
+  }
+  
+  .step-indicator {
+    margin-bottom: 1.5rem;
+  }
+  
+  .step {
+    width: 35px;
+    height: 35px;
+    font-size: 1rem;
+  }
+  
+  .step-line {
+    width: 40px;
+    margin: 0 0.5rem;
+  }
+}
+
+/* Loading States */
+.loading {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* Success States */
+.success-message {
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  padding: 1rem;
+  border-radius: 8px;
+  text-align: center;
+  margin: 1rem 0;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* Error States */
+.error-message {
+  background: rgba(220, 38, 38, 0.15);
+  border: 1px solid rgba(220, 38, 38, 0.3);
+  color: #fca5a5;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+/* OTP Timer */
+.otp-timer {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.85rem;
+  margin-bottom: 0.5rem;
+  text-align: center;
+}
+
+/* Email Input Container */
+.email-input-container {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-end;
+}
+
+.email-input-container .input-field {
+  flex: 1;
+}
+
+/* Enhanced Button States */
+.signin-button:disabled {
+  background: rgba(255, 255, 255, 0.3);
+  color: rgba(103, 0, 103, 0.5);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.otp-button:disabled {
+  background: rgba(255, 255, 255, 0.3);
+  color: rgba(103, 0, 103, 0.5);
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Global text visibility fixes for signup forms */
+.multi-step .input-label,
+.multi-step label,
+.multi-step p,
+.multi-step span {
+  color: white !important;
+}
+
+.multi-step .checkbox-container {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+.multi-step .resend-otp {
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+
+.multi-step .resend-otp:hover:not(:disabled) {
+  color: white !important;
+}
+
+.multi-step .verification-success {
+  color: white !important;
+}
+
+/* Ensure error and success messages are visible */
+.error-message {
+  color: #fca5a5 !important;
+}
+
+.success-message {
+  color: #86efac !important;
+}
+
+/* Timer display */
+.otp-timer {
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+
+/* Loading spinner for buttons */
+.signin-button.loading::after,
+.otp-button.loading::after {
+  content: '';
+  width: 16px;
+  height: 16px;
+  border: 2px solid transparent;
+  border-top: 2px solid currentColor;
+  border-radius: 50%;
+  display: inline-block;
+  animation: spin 1s linear infinite;
+  margin-left: 0.5rem;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}

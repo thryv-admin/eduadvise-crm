@@ -1,0 +1,220 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Global form element text visibility fixes */
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="date"],
+input[type="number"],
+input[type="password"],
+input[type="time"],
+input[type="search"],
+input[type="url"],
+select,
+textarea {
+  color: #111827 !important;
+  background-color: #ffffff !important;
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="tel"]:focus,
+input[type="date"]:focus,
+input[type="number"]:focus,
+input[type="password"]:focus,
+input[type="time"]:focus,
+input[type="search"]:focus,
+input[type="url"]:focus,
+select:focus,
+textarea:focus {
+  color: #111827 !important;
+  background-color: #ffffff !important;
+}
+
+/* Placeholder text styling */
+input::placeholder,
+select::placeholder,
+textarea::placeholder {
+  color: #6b7280 !important;
+}
+
+/* Headings and text visibility fixes */
+h1, h2, h3, h4, h5, h6 {
+  color: #111827 !important;
+}
+
+/* Labels and form text */
+label {
+  color: #374151 !important;
+  font-weight: 500 !important;
+}
+
+/* General text elements */
+p, span, div {
+  color: #111827 !important;
+}
+
+/* Section headings specifically */
+.section-title,
+.form-section h3,
+.form-section h4,
+.profile-section h3,
+.profile-section h4,
+.application-section h3,
+.application-section h4 {
+  color: #111827 !important;
+  font-weight: 600 !important;
+}
+
+/* Specific text classes that might be invisible */
+.text-gray-600,
+.text-gray-700,
+.text-gray-800,
+.text-gray-900 {
+  color: #111827 !important;
+}
+
+/* Form group labels */
+.form-group label,
+.input-group label,
+.field-group label {
+  color: #374151 !important;
+  font-weight: 500 !important;
+}
+
+/* Force visibility for any heading with inline styles */
+h1[style], h2[style], h3[style], h4[style], h5[style], h6[style] {
+  color: #111827 !important;
+}
+
+/* Tab and section content */
+div > h3,
+section > h3,
+.tab-content h3,
+.form-content h3 {
+  color: #111827 !important;
+}
+
+/* Universal text fix for any element that might be invisible */
+* {
+  text-shadow: none !important;
+}
+
+/* Ensure contrast on purple backgrounds */
+.purple-bg h1,
+.purple-bg h2, 
+.purple-bg h3,
+.purple-bg h4,
+.purple-bg h5,
+.purple-bg h6,
+.purple-bg label,
+.purple-bg p,
+.purple-bg span {
+  color: #ffffff !important;
+}
+
+/* Counselor Dashboard Text Visibility */
+.counselor-dashboard h1,
+.counselor-dashboard h2,
+.counselor-dashboard h3,
+.counselor-dashboard h4,
+.counselor-dashboard h5,
+.counselor-dashboard h6 {
+  color: #111827 !important;
+  font-weight: 600 !important;
+}
+
+.counselor-dashboard label {
+  color: #374151 !important;
+  font-weight: 500 !important;
+}
+
+.counselor-dashboard p,
+.counselor-dashboard span,
+.counselor-dashboard div {
+  color: #111827 !important;
+}
+
+/* Dashboard specific elements */
+.overview-header h1,
+.overview-header h2,
+.section-title,
+.section-subtitle {
+  color: #111827 !important;
+}
+
+.stat-card h3,
+.stat-card h4,
+.stat-value,
+.stat-label {
+  color: #111827 !important;
+}
+
+/* Quick actions and navigation */
+.quick-actions h3,
+.navigation h3,
+.dashboard-section h3 {
+  color: #111827 !important;
+}
+
+/* Dropdown option styling */
+select option {
+  background-color: #ffffff !important;
+  color: #111827 !important;
+}
+
+/* Ensure form labels are visible */
+label {
+  color: #374151 !important;
+}
+
+/* Additional text visibility for specific classes */
+.form-input,
+.form-control,
+.form-select {
+  color: #111827 !important;
+  background-color: #ffffff !important;
+}
+
+.form-input:focus,
+.form-control:focus,
+.form-select:focus {
+  color: #111827 !important;
+  background-color: #ffffff !important;
+}
+
+/* Ensure disabled form elements are visible */
+input:disabled,
+select:disabled,
+textarea:disabled {
+  color: #6b7280 !important;
+  background-color: #f9fafb !important;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}

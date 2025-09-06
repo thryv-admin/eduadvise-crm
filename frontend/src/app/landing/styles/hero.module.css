@@ -1,0 +1,87 @@
+/* Hero Section Styles */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, white 0%, rgba(103, 0, 103, 0.05) 100%);
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  padding: 2rem;
+}
+
+.heroBackground {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  background: 
+    radial-gradient(circle at 20% 80%, rgba(103, 0, 103, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(103, 0, 103, 0.1) 0%, transparent 50%);
+}
+
+.heroContent {
+  max-width: 800px;
+  z-index: 2;
+  position: relative;
+}
+
+.heroContent h1 {
+  font-size: 3.5rem;
+  font-weight: 700;
+  color: rgb(103, 0, 103);
+  margin-bottom: 1.5rem;
+  line-height: 1.2;
+}
+
+.heroContent p {
+  font-size: 1.25rem;
+  color: rgba(103, 0, 103, 0.8);
+  margin-bottom: 2.5rem;
+  line-height: 1.6;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.ctaButton {
+  background: rgb(103, 0, 103);
+  color: white;
+  border: none;
+  padding: 1rem 2rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(103, 0, 103, 0.3);
+}
+
+.ctaButton:hover {
+  background: rgba(103, 0, 103, 0.9);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(103, 0, 103, 0.4);
+}
+
+.ctaButton:active {
+  transform: translateY(0);
+}
+
+@media (max-width: 768px) {
+  .heroContent h1 {
+    font-size: 2.5rem;
+  }
+  
+  .heroContent p {
+    font-size: 1.1rem;
+  }
+  
+  .hero {
+    padding: 1rem;
+    margin-top: 70px;
+    min-height: calc(100vh - 70px);
+  }
+}
